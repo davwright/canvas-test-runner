@@ -1,0 +1,16 @@
+{
+  "name": "canvas-test-runner",
+  "version": "0.1.0",
+  "description": "Run Power Apps Canvas App tests via Playwright. Supports modern controls.",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:rundgang": "playwright test rundgang.spec.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0"
+  }
+}
