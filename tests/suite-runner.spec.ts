@@ -4,8 +4,7 @@ import * as fs from 'fs';
 import { loadSuite } from '../src/suite-loader';
 import { runSteps } from '../src/translator';
 
-const APP_URL = process.env.APP_URL ||
-  'https://apps.powerapps.com/play/e/6576eeeb-c980-ee1f-881a-569682b11a48/an/evo_rundgang_e62e3?tenantId=085c0b65-6a84-4006-851e-5faa7ec5367e&source=playwright';
+const APP_URL = process.env.APP_URL!;
 
 const SUITE_PATH = process.env.SUITE_PATH ||
   path.resolve(__dirname, '..', 'suites', 'Suite-RundgangAdmin.fx.yaml');

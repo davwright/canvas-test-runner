@@ -15,9 +15,9 @@ Microsoft's contribution rules forbid PRs to the JS layer where the fix would li
 - [x] Repo + milestones + issues
 - [x] [#1 POC: Rundgang flow end-to-end](https://github.com/davwright/canvas-test-runner/issues/1)
 - [x] [#3 Suite YAML loader](https://github.com/davwright/canvas-test-runner/issues/3) — `Suite-X.fx.yaml` files run unchanged
-- [ ] [#2 Auth: globalSetup with storageState](https://github.com/davwright/canvas-test-runner/issues/2) — partial (basic 8h cache works)
-- [ ] [#4 CLI runner](https://github.com/davwright/canvas-test-runner/issues/4)
-- [ ] [#5 Coverage: control-type translation table](https://github.com/davwright/canvas-test-runner/issues/5)
+- [x] [#2 Auth: globalSetup with storageState](https://github.com/davwright/canvas-test-runner/issues/2) — per-host cache, probe-and-refresh on expiry
+- [x] [#4 CLI runner](https://github.com/davwright/canvas-test-runner/issues/4) — `canvas-test --plan ... --env-id ... --app ... --tenant ...`
+- [x] [#5 Coverage: control-type translation table](https://github.com/davwright/canvas-test-runner/issues/5) — see [docs/control-coverage.md](docs/control-coverage.md)
 
 ## How it works
 
@@ -39,21 +39,34 @@ npm install
 npx playwright install chromium
 
 # First run — interactive login (Chromium opens, you sign in)
-npx playwright test --headed
+node bin/canvas-test.js \
+  --plan suites/Suite-RundgangAdmin.fx.yaml \
+  --env-id <guid> --app <evo_yourapp_xxxxx> --tenant <guid>
 
-# Subsequent runs — silent and headless
-npx playwright test
+# Subsequent runs reuse cached auth (probed on every run; refreshed if dead)
 ```
 
-Storage state is cached at `.auth/osis-dev.json` for 8 hours. After that, an interactive re-login is required.
-
-## Configure a different app
-
-Set `APP_URL` to your canvas app's play URL:
+Or directly via Playwright if you already have `APP_URL` set:
 
 ```bash
-APP_URL='https://apps.powerapps.com/play/e/<env>/an/<appname>?tenantId=<tenant>' npx playwright test
+APP_URL='https://apps.powerapps.com/play/e/<env>/an/<app>?tenantId=<tenant>' npx playwright test
 ```
+
+## CLI options
+
+```
+canvas-test --plan <Suite-X.fx.yaml> [--app-url <url> | --env-id <guid> --app <name> --tenant <guid>] [options]
+
+  --plan, -p <path>           Path to Suite-X.fx.yaml file (required)
+  --app-url <url>             Full play URL (alternative to --env-id + --app + --tenant)
+  --env-id <guid>             Power Platform environment ID
+  --app <name>                Canvas app logical name (e.g. evo_myapp_abc12)
+  --tenant <guid>             Tenant ID
+  --headed                    Show the browser
+  --output-dir <path>         Where to write artifacts (default: ./test-results)
+```
+
+Auth state is cached per-host at `.auth/<host>.json`. The runner probes the cached state on every run; if the session has expired, it re-prompts for interactive login.
 
 ## Project layout
 

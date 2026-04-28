@@ -72,8 +72,27 @@ function ctrl(app: FrameLocator, name: string) {
   return app.locator(`[data-control-name="${name}"]`);
 }
 
-async function selectControl(app: FrameLocator, name: string): Promise<void> {
-  const target = ctrl(app, name);
+async function selectControl(app: FrameLocator, controlOrPath: string): Promise<void> {
+  // Gallery row: "galName!ItemN" or future "galName!Item1.childName" — use ! to mirror Test Studio's
+  // gallery item access. (Power Fx itself uses Index() / .AllItems[N], but for tests we use a path.)
+  if (controlOrPath.includes('!')) {
+    const [galName, itemSegment] = controlOrPath.split('!', 2);
+    const m = /^Item(\d+)(?:\.([A-Za-z_][\w]*))?$/.exec(itemSegment);
+    if (!m) throw new Error(`Bad gallery path: ${controlOrPath} (expected gal!ItemN or gal!ItemN.child)`);
+    const rowIndex = parseInt(m[1], 10);
+    const childName = m[2];
+    const gallery = ctrl(app, galName);
+    // Galleries render rows with role=listitem or as direct children — pick the Nth visible row
+    const row = gallery.locator('[role="listitem"], [data-row-index]').nth(rowIndex - 1);
+    if (childName) {
+      await row.locator(`[data-control-name="${childName}"]`).click();
+    } else {
+      await row.click();
+    }
+    return;
+  }
+
+  const target = ctrl(app, controlOrPath);
 
   // Modern combobox renders an <input> — clicking the wrapper doesn't always open it.
   // Try the input first; fall back to the wrapper.

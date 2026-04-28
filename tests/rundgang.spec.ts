@@ -1,7 +1,6 @@
 import { test, expect, Page, FrameLocator } from '@playwright/test';
 
-const APP_URL = process.env.APP_URL ||
-  'https://apps.powerapps.com/play/e/6576eeeb-c980-ee1f-881a-569682b11a48/an/evo_rundgang_e62e3?tenantId=085c0b65-6a84-4006-851e-5faa7ec5367e&source=playwright';
+const APP_URL = process.env.APP_URL!;
 
 const TULLNERBACH_PRESSBAUM = 'Tullnerbach-Pressbaum';
 
