@@ -1,7 +1,11 @@
 import { defineConfig, devices } from '@playwright/test';
-import path from 'path';
+import { storageStatePath } from './src/auth-paths';
 
-const AUTH_FILE = path.join(__dirname, '.auth', 'osis-dev.json');
+const APP_URL = process.env.APP_URL;
+if (!APP_URL) {
+  // Don't throw at config-load time — let global-setup throw with a clearer message.
+  // Tests that don't need APP_URL (none today) would still fail to run; that's acceptable.
+}
 
 export default defineConfig({
   testDir: './tests',
@@ -10,15 +14,15 @@ export default defineConfig({
   fullyParallel: false,
   retries: 0,
   workers: 1,
-  reporter: [['list'], ['html', { open: 'never' }]],
+  reporter: process.env.CI ? [['list'], ['junit', { outputFile: 'test-results/junit.xml' }]] : [['list'], ['html', { open: 'never' }]],
   globalSetup: require.resolve('./auth/global-setup.ts'),
   use: {
     baseURL: 'https://apps.powerapps.com',
-    storageState: AUTH_FILE,
+    storageState: APP_URL ? storageStatePath(APP_URL) : undefined,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
-    headless: true,
+    headless: process.env.HEADED !== '1',
     viewport: { width: 1280, height: 800 },
   },
   projects: [
