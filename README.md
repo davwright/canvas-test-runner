@@ -13,9 +13,9 @@ Microsoft's contribution rules forbid PRs to the JS layer where the fix would li
 ## Status
 
 - [x] Repo + milestones + issues
-- [ ] [#1 POC: Rundgang flow end-to-end](https://github.com/davwright/canvas-test-runner/issues/1) — in progress
-- [ ] [#2 Auth: globalSetup with storageState](https://github.com/davwright/canvas-test-runner/issues/2)
-- [ ] [#3 Suite YAML loader](https://github.com/davwright/canvas-test-runner/issues/3)
+- [x] [#1 POC: Rundgang flow end-to-end](https://github.com/davwright/canvas-test-runner/issues/1)
+- [x] [#3 Suite YAML loader](https://github.com/davwright/canvas-test-runner/issues/3) — `Suite-X.fx.yaml` files run unchanged
+- [ ] [#2 Auth: globalSetup with storageState](https://github.com/davwright/canvas-test-runner/issues/2) — partial (basic 8h cache works)
 - [ ] [#4 CLI runner](https://github.com/davwright/canvas-test-runner/issues/4)
 - [ ] [#5 Coverage: control-type translation table](https://github.com/davwright/canvas-test-runner/issues/5)
 
@@ -58,8 +58,18 @@ APP_URL='https://apps.powerapps.com/play/e/<env>/an/<appname>?tenantId=<tenant>'
 ## Project layout
 
 - `auth/global-setup.ts` — interactive sign-in, caches `storageState` to `.auth/`
-- `tests/*.spec.ts` — test specs (currently `rundgang.spec.ts` POC)
+- `src/suite-loader.ts` — parses `Suite-X.fx.yaml` (Test Studio's format) into typed structures
+- `src/translator.ts` — Power Fx step → Playwright action (Select / SetProperty / Assert / Trace)
+- `suites/Suite-RundgangAdmin.fx.yaml` — example suite, copied from osis
+- `tests/suite-runner.spec.ts` — generic spec; reads `SUITE_PATH` (default `suites/Suite-RundgangAdmin.fx.yaml`) and runs all cases sequentially in one browser context (matches Test Studio behaviour)
+- `tests/rundgang.spec.ts` — hand-written reference spec (kept as a sanity baseline)
 - `playwright.config.ts` — runner config; uses `globalSetup`
+
+### Running a different suite
+
+```bash
+SUITE_PATH=suites/Suite-MyOther.fx.yaml npx playwright test tests/suite-runner.spec.ts
+```
 
 ## License
 

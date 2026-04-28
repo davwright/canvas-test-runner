@@ -1,0 +1,53 @@
+testSuite:
+  testSuiteName: RundgangAdmin
+  testSuiteDescription: NFC checkpoint admin flows
+  persona: User1
+  appLogicalName: evo_rundgang_e62e3
+  appId: ''
+  onTestCaseStart: |
+    =
+    true;
+  onTestCaseComplete: |
+    =
+    true;
+  onTestSuiteComplete: |
+    =
+    true;
+  networkRequestMocks:
+  testCases:
+  - testCaseName: SiteAdmin_ScreenLoads
+    testCaseDescription: Tapping the admin button opens the site admin screen
+    testSteps: |
+      =
+      Select(btnSiteAdmin);
+      Assert(hdrSiteAdmin.Title = "Standorte verwalten", "Site admin screen did not load")
+  - testCaseName: SearchSite_PopulatesCombo
+    testCaseDescription: Typing a site name into the search box filters the combo
+    testSteps: |
+      =
+      SetProperty(cmbSiteSearch.SearchText, "Tullnerbach-Pressbaum");
+      Assert(cmbSiteSearch.SearchText = "Tullnerbach-Pressbaum", "SearchText did not stick")
+  - testCaseName: SelectSite_Modern_DOMFallback
+    testCaseDescription: Select(cmbSiteSearch) on a modern combo should now work via DOM fallback (issue 1)
+    testSteps: |
+      =
+      Select(cmbSiteSearch);
+      Assert(true, "Click did not throw")
+testSettings:
+  filePath:
+  browserConfigurations:
+  - browser: Chromium
+    device:
+    screenWidth: 0
+    screenHeight: 0
+  locale: en-GB
+  recordVideo: true
+  headless: true
+  enablePowerFxOverlay: false
+  timeout: 30000
+environmentVariables:
+  filePath:
+  users:
+  - personaName: User1
+    emailKey: user1Email
+    passwordKey: user1Password
