@@ -35,10 +35,12 @@ test.describe('Rundgang admin', () => {
     const app = await appFrame(page);
     await ctrl(app, 'btnSiteAdmin').click();
 
-    // ModernCombobox renders an <input> internally — fill it
-    await ctrl(app, 'cmbSiteSearch').locator('input').fill(TULLNERBACH_PRESSBAUM);
+    // Focus the combobox input — opens the dropdown — and type
+    const input = ctrl(app, 'cmbSiteSearch').locator('input');
+    await input.click();
+    await input.fill(TULLNERBACH_PRESSBAUM);
 
-    // The dropdown surfaces options as listbox items — assert ours appears
+    // Options render as listbox items in a portal — assert ours appears
     const option = app.getByRole('option', { name: TULLNERBACH_PRESSBAUM });
     await expect(option).toBeVisible();
   });
@@ -46,7 +48,10 @@ test.describe('Rundgang admin', () => {
   test('Selecting Tullnerbach-Pressbaum downloads its checkpoints', async ({ page }) => {
     const app = await appFrame(page);
     await ctrl(app, 'btnSiteAdmin').click();
-    await ctrl(app, 'cmbSiteSearch').locator('input').fill(TULLNERBACH_PRESSBAUM);
+
+    const input = ctrl(app, 'cmbSiteSearch').locator('input');
+    await input.click();
+    await input.fill(TULLNERBACH_PRESSBAUM);
 
     // Pick the option — fires cmbSiteSearch.OnChange → cmpSync_sa.DownloadCheckpointsForSite
     await app.getByRole('option', { name: TULLNERBACH_PRESSBAUM }).click();
